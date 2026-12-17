@@ -1,0 +1,158 @@
+@using System.Security.Claims
+@using FarmaciaSmart.Web.Helpers
+@{
+    var primaryRole = ApplicationRoles.All.FirstOrDefault(User.IsInRole);
+    var primaryRoleDisplay = ApplicationRoles.GetDisplayName(primaryRole);
+
+    var firstName = User.FindFirstValue(ClaimTypes.GivenName) ?? "";
+    var lastName = User.FindFirstValue(ClaimTypes.Surname) ?? "";
+    var fullName = $"{firstName} {lastName}".Trim();
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        fullName = User.Identity?.Name ?? "User";
+    }
+    var initials = string.Concat(
+        firstName.Length > 0 ? firstName[0].ToString() : "",
+        lastName.Length > 0 ? lastName[0].ToString() : "").ToUpperInvariant();
+    if (string.IsNullOrEmpty(initials) && fullName.Length > 0)
+    {
+        initials = fullName[0].ToString().ToUpperInvariant();
+    }
+    var isCustomer = User.IsInRole(ApplicationRoles.Customer);
+    var pageTitle = ViewData["Title"]?.ToString()?.Replace(" - Farmacia San Antonio", "").Replace(" - FarmaciaSmart", "") ?? "Farmacia Smart";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Farmacia Smart</title>
+    <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/design-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FarmaciaSmart.Web.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="app-shell" id="appShell">
+        <aside class="app-sidebar" id="appSidebar" aria-label="Primary navigation">
+            <partial name="_SidebarNav" />
+        </aside>
+        <div class="app-sidebar-backdrop" id="appSidebarBackdrop"></div>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <div class="app-topbar-left">
+                    <button class="app-topbar-toggle" type="button" id="appSidebarToggle" aria-label="Open navigation menu" aria-controls="appSidebar">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <h1 class="app-topbar-title">@pageTitle</h1>
+                </div>
+
+                <div class="app-topbar-right">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="app-topbar-role-pill d-none d-md-inline-flex">@primaryRoleDisplay</span>
+
+                        <div class="dropdown">
+                            <button class="app-topbar-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="app-topbar-avatar">@initials</span>
+                                <span class="d-none d-sm-inline">@fullName</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-semibold small text-dark">@fullName</div>
+                                    <div class="text-secondary" style="font-size: 0.75rem;">@primaryRoleDisplay</div>
+                                </li>
+                                @if (isCustomer)
+                                {
+                                    <li><a class="dropdown-item small py-2" asp-area="CustomerPortal" asp-controller="Profile" asp-action="Index">My Profile</a></li>
+                                    <li><a class="dropdown-item small py-2" asp-area="CustomerPortal" asp-controller="Shop" asp-action="Orders">My Preorders</a></li>
+                                    <li><hr class="dropdown-divider my-1" /></li>
+                                    <li>
+                                        <form asp-area="CustomerPortal" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                            <button type="submit" class="dropdown-item small py-2 text-danger">Sign Out</button>
+                                        </form>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li><a class="dropdown-item small py-2" asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                                    <li><a class="dropdown-item small py-2" asp-area="" asp-controller="Notification" asp-action="Index">Notifications</a></li>
+                                    <li><hr class="dropdown-divider my-1" /></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                            <button type="submit" class="dropdown-item small py-2 text-danger">Sign Out</button>
+                                        </form>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            </header>
+
+            <main role="main" class="app-content">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; @DateTime.UtcNow.Year Farmacia San Antonio &middot; Farmacia Smart</span>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-decoration-none">Privacy &amp; Compliance</a>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function () {
+            var shell = document.getElementById('appShell');
+            var sidebar = document.getElementById('appSidebar');
+            var backdrop = document.getElementById('appSidebarBackdrop');
+            var mobileToggle = document.getElementById('appSidebarToggle');
+            var desktopCollapse = document.getElementById('appSidebarCollapseBtn');
+
+            if (localStorage.getItem('fs_sidebar_collapsed') === '1' && shell) {
+                shell.classList.add('sidebar-collapsed');
+            }
+
+            if (desktopCollapse && shell) {
+                desktopCollapse.addEventListener('click', function () {
+                    var collapsed = shell.classList.toggle('sidebar-collapsed');
+                    localStorage.setItem('fs_sidebar_collapsed', collapsed ? '1' : '0');
+                });
+            }
+
+            function closeSidebar() {
+                if (sidebar) sidebar.classList.remove('is-open');
+                if (backdrop) backdrop.classList.remove('is-open');
+            }
+
+            if (mobileToggle && sidebar && backdrop) {
+                mobileToggle.addEventListener('click', function () {
+                    sidebar.classList.toggle('is-open');
+                    backdrop.classList.toggle('is-open');
+                });
+
+                backdrop.addEventListener('click', closeSidebar);
+
+                sidebar.querySelectorAll('.nav-link').forEach(function (link) {
+                    link.addEventListener('click', closeSidebar);
+                });
+            }
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+    @if (isCustomer)
+    {
+        <partial name="_CustomerChatbot" />
+    }
+</body>
+</html>

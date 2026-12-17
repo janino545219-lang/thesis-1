@@ -1,0 +1,40 @@
+@model IReadOnlyList<FarmaciaSmart.Web.Models.ViewModels.Landing.StepItem>
+
+<section class="landing-section-alt" id="how-it-works" aria-labelledby="how-heading">
+    <div class="landing-section-inner">
+        <div class="text-center mb-5">
+            <div class="landing-section-badge">Simple 3-Step Process</div>
+            <h2 id="how-heading" class="landing-section-heading reveal">How It Works</h2>
+            <p class="landing-section-subtitle mx-auto reveal">From browsing available pharmacy products to submitting and tracking your preorder.</p>
+        </div>
+
+        <div class="landing-steps">
+            <div class="landing-step reveal">
+                <div class="landing-step-number" aria-hidden="true">1</div>
+                <div class="landing-step-icon-box" role="img" aria-label="Explore icon">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "cart" } })' />
+                </div>
+                <h3>Explore</h3>
+                <p>Browse available pharmacy products, categories, and OTC essentials.</p>
+            </div>
+
+            <div class="landing-step reveal" style="--reveal-delay: 100ms">
+                <div class="landing-step-number" aria-hidden="true">2</div>
+                <div class="landing-step-icon-box" role="img" aria-label="Choose icon">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "building" } })' />
+                </div>
+                <h3>Choose</h3>
+                <p>Check branch availability and select your preferred Farmacia San Antonio location.</p>
+            </div>
+
+            <div class="landing-step reveal" style="--reveal-delay: 200ms">
+                <div class="landing-step-number" aria-hidden="true">3</div>
+                <div class="landing-step-icon-box" role="img" aria-label="Preorder icon">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "clipboard-check" } })' />
+                </div>
+                <h3>Preorder</h3>
+                <p>Submit and track your preorder request while our licensed pharmacists prepare it for pickup.</p>
+            </div>
+        </div>
+    </div>
+</section>

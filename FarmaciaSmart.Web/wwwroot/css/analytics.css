@@ -1,0 +1,185 @@
+/* ==========================================================================
+   analytics.css — Analytics & Dashboard Cards, Charts, Heatmaps
+   Uses centralized --fs-* design tokens (Emerald & Teal)
+   ========================================================================== */
+
+.analytics-page {
+    background: transparent;
+    padding: 0.25rem 0 2rem;
+}
+
+.analytics-card {
+    background: var(--fs-surface);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--fs-radius-lg);
+    box-shadow: var(--fs-shadow-sm);
+    padding: 1.35rem;
+    height: 100%;
+    transition: box-shadow var(--fs-transition-normal);
+}
+
+.analytics-card:hover {
+    box-shadow: var(--fs-shadow-md);
+}
+
+.stat-card-primary {
+    background: linear-gradient(135deg, var(--fs-dark-emerald) 0%, var(--fs-primary) 100%);
+    color: #ffffff;
+    border: 1px solid var(--fs-primary);
+    border-radius: var(--fs-radius-lg);
+    padding: 1.35rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--fs-shadow-emerald);
+}
+
+.stat-card-primary .stat-label {
+    opacity: 0.88;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stat-card-primary .stat-value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.stat-card {
+    background: var(--fs-surface);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--fs-radius-lg);
+    box-shadow: var(--fs-shadow-sm);
+    padding: 1.15rem 1.25rem;
+    height: 100%;
+    transition: transform var(--fs-transition-fast), box-shadow var(--fs-transition-fast);
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--fs-shadow-md);
+}
+
+.stat-card .stat-label {
+    color: var(--fs-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.stat-card .stat-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--fs-text);
+    letter-spacing: -0.02em;
+}
+
+.stat-delta-up {
+    color: var(--fs-success);
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.stat-delta-down {
+    color: var(--fs-error);
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.stat-delta-none {
+    color: var(--fs-text-muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+}
+
+.rank-list-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.rank-list-item:last-child {
+    border-bottom: none;
+}
+
+.rank-list-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--fs-soft-green);
+    color: var(--fs-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.rank-list-body {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.rank-list-name {
+    font-weight: 600;
+    color: var(--fs-text);
+    font-size: 0.9rem;
+}
+
+.rank-list-bar {
+    height: 6px;
+    border-radius: var(--fs-radius-pill);
+    background: var(--fs-surface-muted);
+    margin-top: 0.35rem;
+    overflow: hidden;
+}
+
+.rank-list-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--fs-primary), var(--fs-secondary));
+    border-radius: var(--fs-radius-pill);
+}
+
+.rank-list-value {
+    font-weight: 700;
+    color: var(--fs-text);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.heatmap-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    font-size: 0.75rem;
+}
+
+.heatmap-table th {
+    font-weight: 600;
+    color: var(--fs-text-secondary);
+    text-align: center;
+    padding-bottom: 0.25rem;
+}
+
+.heatmap-table td.heatmap-day-label {
+    color: var(--fs-text-secondary);
+    text-align: right;
+    padding-right: 0.5rem;
+    white-space: nowrap;
+}
+
+.heatmap-cell {
+    width: 28px;
+    height: 24px;
+    border-radius: 4px;
+}
+
+.heat-0 { background: var(--fs-surface-muted); }
+.heat-1 { background: #A7F3D0; }
+.heat-2 { background: #34D399; }
+.heat-3 { background: #087F5B; }
+.heat-4 { background: #064E3B; }

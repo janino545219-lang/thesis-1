@@ -1,0 +1,92 @@
+@model FarmaciaSmart.Web.Models.ViewModels.Sales.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h2>Checkout</h2>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="table-responsive">
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Line Total</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.CartItems)
+    {
+        <tr>
+            <td>@item.ProductName</td>
+            <td>@item.Quantity</td>
+            <td>@item.UnitPrice.ToString("N2")</td>
+            <td>@item.LineTotal.ToString("N2")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+
+<form asp-action="Checkout" method="post">
+    <div class="d-flex flex-wrap gap-4 mb-3">
+        <div class="form-check">
+            <input asp-for="ApplySeniorPwdDiscount" class="form-check-input" id="chkSeniorPwd" />
+            <label asp-for="ApplySeniorPwdDiscount" class="form-check-label" for="chkSeniorPwd"></label>
+        </div>
+        <div class="form-check">
+            <input asp-for="ApplyStudentDiscount" class="form-check-input" id="chkStudent" />
+            <label asp-for="ApplyStudentDiscount" class="form-check-label" for="chkStudent"></label>
+        </div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="CustomerContactNumber" class="form-label"></label>
+        <input asp-for="CustomerContactNumber" class="form-control" />
+        <span asp-validation-for="CustomerContactNumber" class="text-danger"></span>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label asp-for="PaymentMethod" class="form-label"></label>
+            <select asp-for="PaymentMethod" class="form-select" asp-items="Html.GetEnumSelectList<PaymentMethod>()"></select>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="AmountTendered" class="form-label"></label>
+            <input asp-for="AmountTendered" class="form-control" type="number" step="0.01" />
+            <span asp-validation-for="AmountTendered" class="text-danger"></span>
+        </div>
+    </div>
+
+    <p>Subtotal: <span id="posSubTotal">@Model.SubTotal.ToString("N2")</span></p>
+    <p>Discount: <span id="posDiscount">@Model.DiscountAmount.ToString("N2")</span></p>
+    <p><strong>Total Due: <span id="posTotalDue">@Model.TotalAmount.ToString("N2")</span></strong></p>
+
+    <button type="submit" class="btn btn-success">Complete Sale</button>
+    <a asp-action="Index" class="btn btn-secondary">Back to POS</a>
+</form>
+
+@section Scripts {
+<script>
+    (function () {
+        var subTotal = @Model.SubTotal.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var chkSenior = document.getElementById('chkSeniorPwd');
+        var chkStudent = document.getElementById('chkStudent');
+        var elDiscount = document.getElementById('posDiscount');
+        var elTotal = document.getElementById('posTotalDue');
+
+        function recalc() {
+            var rate = chkSenior && chkSenior.checked ? 0.20 : (chkStudent && chkStudent.checked ? 0.10 : 0);
+            var discount = Math.round(subTotal * rate * 100) / 100;
+            var total = subTotal - discount;
+            if (elDiscount) elDiscount.textContent = discount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (elTotal) elTotal.textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        if (chkSenior) chkSenior.addEventListener('change', recalc);
+        if (chkStudent) chkStudent.addEventListener('change', recalc);
+    })();
+</script>
+<partial name="_ValidationScriptsPartial" />
+}

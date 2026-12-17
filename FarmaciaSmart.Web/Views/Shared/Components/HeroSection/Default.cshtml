@@ -1,0 +1,77 @@
+@* Hero section with pharmacy photography, floating interface cards, headline, and CTAs *@
+
+<section class="landing-hero-section" aria-label="Hero">
+    <div class="landing-hero">
+        <div class="landing-hero-text landing-animate landing-animate-1">
+            <div class="landing-hero-badge">
+                <span class="landing-hero-badge-dot" aria-hidden="true"></span>
+                <span>Smart Pharmacy Management</span>
+            </div>
+            <h1>
+                Your Trusted Pharmacy.
+                <span class="text-emerald-gradient d-block">Made Smarter.</span>
+            </h1>
+            <p class="landing-hero-lead">
+                Discover pharmacy products, explore branch availability, and conveniently manage medicine preorders with Farmacia Smart.
+            </p>
+            <div class="landing-hero-ctas">
+                <a class="btn-landing-cta" asp-area="CustomerPortal" asp-controller="Account" asp-action="Register">
+                    Get Started
+                </a>
+                <a class="btn-landing-secondary" asp-area="CustomerPortal" asp-controller="Shop" asp-action="Index">
+                    Explore Products
+                </a>
+            </div>
+            <div class="landing-hero-meta">
+                <span class="landing-hero-meta-item">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "shield-check" } })' />
+                    Licensed Pharmacist Oversight
+                </span>
+                <span class="landing-hero-meta-item">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "building" } })' />
+                    Multi-Branch Pickup
+                </span>
+                <span class="landing-hero-meta-item">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "lock" } })' />
+                    Secure Account Portal
+                </span>
+            </div>
+        </div>
+
+        <div class="landing-hero-image-wrap landing-animate landing-animate-4">
+            <img src="/images/farmacia-san-antonio-store.jpg"
+                 alt="Farmacia San Antonio pharmacy interior and counter"
+                 width="600"
+                 height="430"
+                 fetchpriority="high"
+                 loading="eager"
+                 class="landing-hero-img" />
+
+            <div class="landing-float-card landing-float-badge" aria-hidden="true">
+                <div class="landing-float-icon">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "shield-check" } })' />
+                </div>
+                <div>
+                    <div class="fw-bold">Pharmacist Reviewed</div>
+                    <small class="text-secondary fw-normal">Verified OTC guidance</small>
+                </div>
+            </div>
+
+            <div class="landing-float-card landing-float-stock" aria-hidden="true">
+                <div class="landing-float-icon">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "check-circle" } })' />
+                </div>
+                <div>
+                    <div class="fw-bold">Branch Availability</div>
+                    <small class="text-secondary fw-normal">Live stock per location</small>
+                </div>
+            </div>
+
+            <div class="landing-float-card landing-float-preorder" aria-hidden="true">
+                <span class="fs-badge fs-badge--emerald">Medicine Preorder</span>
+                <strong>Ready for Branch Pickup</strong>
+                <small>Track status in Customer Portal</small>
+            </div>
+        </div>
+    </div>
+</section>

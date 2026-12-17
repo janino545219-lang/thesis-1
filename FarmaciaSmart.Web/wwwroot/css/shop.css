@@ -1,0 +1,132 @@
+/* ==========================================================================
+   shop.css — Customer Portal Medicine Catalog & Shop Styles
+   Uses centralized --fs-* design tokens (Emerald & Teal)
+   ========================================================================== */
+
+.shop-page {
+    background: transparent;
+    padding: 0.25rem 0 2.5rem;
+}
+
+.shop-toolbar {
+    background: var(--fs-surface);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--fs-radius-lg);
+    box-shadow: var(--fs-shadow-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.shop-search-input {
+    border-radius: 999px 0 0 999px !important;
+    border-right: none;
+}
+
+.shop-search-btn {
+    border-radius: 0 999px 999px 0 !important;
+    background: var(--fs-primary);
+    border-color: var(--fs-primary);
+    color: #ffffff;
+    padding-inline: 1.25rem;
+}
+
+.shop-search-btn:hover {
+    background: var(--fs-primary-hover);
+    border-color: var(--fs-primary-hover);
+    color: #ffffff;
+}
+
+.shop-sidebar {
+    background: var(--fs-surface);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--fs-radius-lg);
+    box-shadow: var(--fs-shadow-sm);
+    padding: 1.25rem;
+}
+
+.shop-sidebar h6 {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--fs-text);
+}
+
+.shop-product-card {
+    background: var(--fs-surface);
+    border: 1px solid var(--fs-border);
+    border-radius: var(--fs-radius-lg);
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--fs-transition-fast), box-shadow var(--fs-transition-normal), border-color var(--fs-transition-fast);
+}
+
+.shop-product-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--fs-shadow-md);
+    border-color: #A7F3D0;
+}
+
+.shop-product-thumb {
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(155deg, var(--fs-soft-green) 0%, var(--fs-soft-teal) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    color: var(--fs-primary);
+    border-bottom: 1px solid var(--fs-border);
+}
+
+.shop-product-body {
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.shop-product-brand {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fs-primary);
+}
+
+.shop-product-name {
+    font-weight: 700;
+    color: var(--fs-text);
+    margin-bottom: 0.5rem;
+}
+
+.shop-price {
+    font-weight: 700;
+    color: var(--fs-dark-emerald);
+    font-size: 1.05rem;
+}
+
+.btn-shop-primary {
+    background: var(--fs-primary);
+    border-color: var(--fs-primary);
+    color: #ffffff;
+    border-radius: var(--fs-radius-pill);
+    font-weight: 600;
+}
+
+.btn-shop-primary:hover {
+    background: var(--fs-primary-hover);
+    border-color: var(--fs-primary-hover);
+    color: #ffffff;
+}
+
+.btn-shop-outline {
+    border-radius: var(--fs-radius-pill);
+    border: 1px solid var(--fs-primary);
+    color: var(--fs-primary);
+    font-weight: 600;
+}
+
+.btn-shop-outline:hover {
+    background: var(--fs-primary);
+    color: #ffffff;
+}

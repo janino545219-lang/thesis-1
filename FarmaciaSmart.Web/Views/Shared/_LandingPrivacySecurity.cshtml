@@ -1,0 +1,55 @@
+<section class="landing-section" id="privacy-security" aria-labelledby="privacy-heading">
+    <div class="row align-items-center g-5 reveal">
+        <div class="col-12 col-lg-5">
+            <div class="landing-section-badge mb-2">Privacy &amp; Safety</div>
+            <h2 id="privacy-heading" class="landing-section-heading">Verified Privacy &amp; Clinical Oversight</h2>
+            <p class="text-secondary mb-4">
+                At Farmacia San Antonio, maintaining confidentiality and medicine integrity is central to our care. We safeguard accounts with role-based access controls, password hashing, and audit trails.
+            </p>
+            <a asp-controller="Home" asp-action="Privacy" class="btn-landing-outline">
+                Read Full Privacy Policy &rarr;
+            </a>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="row g-3">
+                <div class="col-12 col-sm-6">
+                    <div class="privacy-card">
+                        <div class="privacy-card-icon icon-box-emerald">
+                            <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "shield-check" } })' />
+                        </div>
+                        <h4 class="fw-bold fs-6 mb-1">Confidential Records</h4>
+                        <p class="text-secondary small mb-0">Customer profiles and preorder histories are protected by server-side authorization and scoped access.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="privacy-card">
+                        <div class="privacy-card-icon icon-box-teal">
+                            <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "clipboard-check" } })' />
+                        </div>
+                        <h4 class="fw-bold fs-6 mb-1">Licensed Oversight</h4>
+                        <p class="text-secondary small mb-0">AI recommendations are limited to eligible OTC products and reviewed by licensed pharmacists.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="privacy-card">
+                        <div class="privacy-card-icon icon-box-dark">
+                            <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "lock" } })' />
+                        </div>
+                        <h4 class="fw-bold fs-6 mb-1">Protected Sessions</h4>
+                        <p class="text-secondary small mb-0">ASP.NET Identity password hashing, HTTP-only cookies, and security stamp validation guard every login.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6">
+                    <div class="privacy-card">
+                        <div class="privacy-card-icon icon-box-emerald">
+                            <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "chart" } })' />
+                        </div>
+                        <h4 class="fw-bold fs-6 mb-1">Immutable Audit Trail</h4>
+                        <p class="text-secondary small mb-0">Inventory movements, administrative updates, and order transitions are logged with timestamps.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

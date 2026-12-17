@@ -1,0 +1,65 @@
+@model IReadOnlyList<FarmaciaSmart.Web.Models.ViewModels.Landing.FeatureItem>
+
+<section class="landing-section" id="features" aria-labelledby="features-heading">
+    <div class="text-center mb-5">
+        <div class="landing-section-badge">Pharmacy Platform Features</div>
+        <h2 id="features-heading" class="landing-section-heading reveal">Everything You Need In One System</h2>
+        <p class="landing-section-subtitle mx-auto reveal">Engineered for patient convenience, branch inventory reliability, and verified clinical safety.</p>
+    </div>
+
+    <div class="landing-features-grid">
+        <div class="landing-feature-card reveal">
+            <div class="landing-icon-box icon-box-emerald" role="img" aria-label="Multi-Branch Pharmacy Access icon">
+                <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "building" } })' />
+            </div>
+            <h3>Multi-Branch Pharmacy Access</h3>
+            <p>View active Farmacia San Antonio locations and select your preferred pickup branch with unified stock visibility.</p>
+            <a href="#branches" class="landing-card-link">Explore branches &rarr;</a>
+        </div>
+
+        <div class="landing-feature-card reveal">
+            <div class="landing-icon-box icon-box-teal" role="img" aria-label="Smart Medicine Catalog icon">
+                <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "sparkles" } })' />
+            </div>
+            <h3>Smart Medicine Catalog</h3>
+            <p>Search pharmacy products by category, brand, and OTC recommendation eligibility with pharmacist-reviewed guidance.</p>
+            <a asp-area="CustomerPortal" asp-controller="Shop" asp-action="Index" class="landing-card-link">Browse catalog &rarr;</a>
+        </div>
+
+        <div class="landing-feature-card reveal">
+            <div class="landing-icon-box icon-box-emerald" role="img" aria-label="Branch Stock Availability icon">
+                <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "check-circle" } })' />
+            </div>
+            <h3>Branch Stock Availability</h3>
+            <p>Check real-time product availability at your chosen branch before placing a preorder or visiting the counter.</p>
+            <a asp-area="CustomerPortal" asp-controller="Shop" asp-action="Index" class="landing-card-link">Check availability &rarr;</a>
+        </div>
+
+        <div class="landing-feature-card reveal">
+            <div class="landing-icon-box icon-box-teal" role="img" aria-label="Convenient Medicine Preorders icon">
+                <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "cart" } })' />
+            </div>
+            <h3>Convenient Medicine Preorders</h3>
+            <p>Submit preorder requests online, track pharmacist verification status, and collect smoothly at the branch counter.</p>
+            <a href="#how-it-works" class="landing-card-link">See how it works &rarr;</a>
+        </div>
+
+        <div class="landing-feature-card reveal">
+            <div class="landing-icon-box icon-box-dark" role="img" aria-label="Inventory and Expiry Monitoring icon">
+                <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "chart" } })' />
+            </div>
+            <h3>Inventory and Expiry Monitoring</h3>
+            <p>Batch-level stock tracking, low-stock thresholds, and expiration alerts help keep pharmacy shelves safe and stocked.</p>
+            <a href="#privacy-security" class="landing-card-link">Safety standards &rarr;</a>
+        </div>
+
+        <div class="landing-feature-card reveal">
+            <div class="landing-icon-box icon-box-emerald" role="img" aria-label="Secure Account Management icon">
+                <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "lock" } })' />
+            </div>
+            <h3>Secure Account Management</h3>
+            <p>Role-based access control, encrypted password hashing, and audit-logged operations protect customer and staff accounts.</p>
+            <a asp-area="CustomerPortal" asp-controller="Account" asp-action="Register" class="landing-card-link">Create account &rarr;</a>
+        </div>
+    </div>
+</section>

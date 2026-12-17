@@ -1,0 +1,214 @@
+@using FarmaciaSmart.Web.Services.Interfaces
+@inject ILandingContentService ContentService
+@inject IBranchService BranchService
+@inject IProductService ProductService
+@{
+    ViewData["Title"] = "Farmacia San Antonio - Your Trusted Pharmacy, Made Smarter";
+    Layout = "_LandingLayout";
+
+    var trustItems = ContentService.GetTrustItems();
+    var features = ContentService.GetFeatures();
+    var steps = ContentService.GetSteps();
+    var branches = (await BranchService.GetAllAsync()).Where(b => b.IsActive).ToList();
+    var products = (await ProductService.GetAllAsync()).Where(p => p.IsActive).Take(6).ToList();
+}
+
+<header class="landing-navbar-wrap" id="landingNavbarWrap">
+    <nav class="landing-navbar" aria-label="Landing page navigation">
+        <div class="landing-brand">
+            <span class="landing-logo-full">
+                @await Html.PartialAsync("_Logo", new ViewDataDictionary(ViewData) { { "variant", "full" }, { "height", 40 }, { "href", "/" } })
+            </span>
+            <span class="landing-logo-icon">
+                @await Html.PartialAsync("_Logo", new ViewDataDictionary(ViewData) { { "variant", "icon" }, { "height", 36 }, { "href", "/" } })
+            </span>
+        </div>
+
+        <div class="landing-nav-links">
+            <a href="#top" class="active">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#branches">Branches</a>
+            <a href="#privacy-security">Privacy &amp; Safety</a>
+        </div>
+
+        <div class="landing-nav-actions">
+            <a class="btn-landing-outline" asp-area="CustomerPortal" asp-controller="Account" asp-action="Login">Sign In</a>
+            <a class="btn-landing-primary" asp-area="CustomerPortal" asp-controller="Account" asp-action="Register">Get Started</a>
+        </div>
+
+        <button type="button" class="landing-mobile-toggle" id="landingMobileToggle" aria-expanded="false" aria-controls="landingMobileMenu" aria-label="Toggle navigation menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+    </nav>
+
+    <div class="landing-mobile-menu" id="landingMobileMenu">
+        <a href="#top">Home</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#branches">Branches</a>
+        <a href="#privacy-security">Privacy &amp; Safety</a>
+        <div class="d-flex gap-2 mt-3">
+            <a class="btn-landing-outline flex-fill text-center border-bottom-0" asp-area="CustomerPortal" asp-controller="Account" asp-action="Login">Sign In</a>
+            <a class="btn-landing-primary flex-fill text-center border-bottom-0" asp-area="CustomerPortal" asp-controller="Account" asp-action="Register">Get Started</a>
+        </div>
+    </div>
+</header>
+
+<main id="top">
+    @await Component.InvokeAsync("HeroSection")
+    @await Component.InvokeAsync("TrustBar", new { items = trustItems })
+    @await Component.InvokeAsync("FeatureGrid", new { items = features })
+    @await Component.InvokeAsync("HowItWorks", new { items = steps })
+
+    <!-- Branches Section (Real Database Data) -->
+    <section class="landing-section" id="branches" aria-labelledby="branches-heading">
+        <div class="text-center mb-5">
+            <div class="landing-section-badge">Pharmacy Locations</div>
+            <h2 id="branches-heading" class="landing-section-heading reveal">Our Active Branches</h2>
+            <p class="landing-section-subtitle mx-auto reveal">Choose a convenient Farmacia San Antonio branch to check real-time medicine availability and pick up your preorder.</p>
+        </div>
+
+        @if (branches.Count == 0)
+        {
+            <div class="fs-empty-state">
+                <div class="fs-empty-state-icon">
+                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "building" } })' />
+                </div>
+                <h3 class="h5 fw-bold mb-1">No Active Branches Listed Yet</h3>
+                <p class="text-secondary small mb-0">Branch locations will appear here once configured by the pharmacy administrator.</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var branch in branches)
+                {
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="landing-branch-card reveal">
+                            <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                <div class="landing-icon-box icon-box-emerald mb-0" style="width: 42px; height: 42px;">
+                                    <partial name="_LandingIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "building" } })' />
+                                </div>
+                                <span class="fs-badge fs-badge--success">Active Branch</span>
+                            </div>
+                            <h3 class="h5 fw-bold text-navy mb-1">@branch.Name</h3>
+                            <p class="text-secondary small mb-2">@branch.Address</p>
+                            @if (!string.IsNullOrWhiteSpace(branch.ContactNumber))
+                            {
+                                <p class="text-secondary small mb-3">Contact: @branch.ContactNumber</p>
+                            }
+                            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                <span class="small fw-semibold text-emerald">Code: @branch.Code</span>
+                                <a asp-area="CustomerPortal" asp-controller="Shop" asp-action="Index" asp-route-branchId="@branch.Id" class="landing-card-link">
+                                    View Details &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <!-- Product Discovery Section (Real Database Catalog) -->
+    <section class="landing-section-alt" id="products" aria-labelledby="products-heading">
+        <div class="landing-section-inner">
+            <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+                <div>
+                    <div class="landing-section-badge">Medicine Catalog</div>
+                    <h2 id="products-heading" class="landing-section-heading mb-1">Explore Pharmacy Products</h2>
+                    <p class="landing-section-subtitle mb-0">Preview available medicines and healthcare essentials across our branches.</p>
+                </div>
+                <a asp-area="CustomerPortal" asp-controller="Shop" asp-action="Index" class="btn-landing-primary">
+                    Browse Products &rarr;
+                </a>
+            </div>
+
+            @if (products.Count == 0)
+            {
+                <div class="fs-empty-state">
+                    <h3 class="h5 fw-bold mb-1">Catalog Coming Soon</h3>
+                    <p class="text-secondary small mb-0">Products will appear here as soon as inventory items are published.</p>
+                </div>
+            }
+            else
+            {
+                <div class="row g-4">
+                    @foreach (var product in products)
+                    {
+                        <div class="col-12 col-sm-6 col-lg-4">
+                            <div class="landing-product-card">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="fs-badge fs-badge--emerald">@(product.Category?.Name ?? "Pharmacy")</span>
+                                    <span class="fs-badge fs-badge--neutral">@product.ProductType</span>
+                                </div>
+                                <h3 class="h6 fw-bold text-navy mb-1">@product.Name</h3>
+                                @if (!string.IsNullOrWhiteSpace(product.Brand))
+                                {
+                                    <p class="text-secondary small mb-2">@product.Brand</p>
+                                }
+                                <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                    <span class="fw-bold text-dark-emerald">&#8369;@product.Price.ToString("N2")</span>
+                                    <a asp-area="CustomerPortal" asp-controller="Shop" asp-action="Index" asp-route-search="@product.Name" class="landing-card-link">
+                                        Check Availability &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+
+    <partial name="_LandingPrivacySecurity" />
+    @await Component.InvokeAsync("DisclaimerBanner")
+
+    <!-- Final Call-to-Action -->
+    <section class="landing-cta-band" aria-label="Get started">
+        <div class="landing-footer-container">
+            <h2>Your Pharmacy Experience, Simplified.</h2>
+            <p>Explore pharmacy products and discover convenient digital services with Farmacia Smart.</p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a class="btn btn-light btn-lg fw-semibold px-4" asp-area="CustomerPortal" asp-controller="Account" asp-action="Register">
+                    Get Started
+                </a>
+                <a class="btn btn-outline-light btn-lg fw-semibold px-4" asp-area="CustomerPortal" asp-controller="Account" asp-action="Login">
+                    Sign In
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+@await Component.InvokeAsync("LandingFooter")
+
+@section Scripts {
+    <script>
+        (function () {
+            var toggle = document.getElementById('landingMobileToggle');
+            var menu = document.getElementById('landingMobileMenu');
+            var navWrap = document.getElementById('landingNavbarWrap');
+
+            if (toggle && menu) {
+                toggle.addEventListener('click', function () {
+                    var open = menu.classList.toggle('is-open');
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                menu.querySelectorAll('a').forEach(function (a) {
+                    a.addEventListener('click', function () {
+                        menu.classList.remove('is-open');
+                        toggle.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+
+            if (navWrap) {
+                window.addEventListener('scroll', function () {
+                    navWrap.classList.toggle('is-scrolled', window.scrollY > 12);
+                }, { passive: true });
+            }
+        })();
+    </script>
+}

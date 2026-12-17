@@ -1,0 +1,329 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@using FarmaciaSmart.Web.Helpers
+@using FarmaciaSmart.Web.Models.Entities
+@using FarmaciaSmart.Web.Services.Interfaces
+@inject SignInManager<ApplicationUser> SignInManager
+@inject INotificationService NotificationServiceForBadge
+
+@{
+    var isAuthenticated = SignInManager.IsSignedIn(User);
+    var isCustomer = User.IsInRole(ApplicationRoles.Customer);
+    var isSuperAdmin = User.IsInRole(ApplicationRoles.SuperAdmin);
+    var isOwner = User.IsInRole(ApplicationRoles.Owner);
+    var isBranchManager = User.IsInRole(ApplicationRoles.BranchManager);
+    var isInventoryOfficer = User.IsInRole(ApplicationRoles.InventoryOfficer);
+    var isPharmacist = User.IsInRole(ApplicationRoles.Pharmacist);
+    var isCashier = User.IsInRole(ApplicationRoles.Cashier);
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+
+    string ActiveClass(string area, string controller, string? action = null)
+    {
+        var matches = string.Equals(currentArea, area, StringComparison.OrdinalIgnoreCase) &&
+                      string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+                      (action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase));
+        return matches ? "active" : "";
+    }
+
+    var primaryRole = ApplicationRoles.All.FirstOrDefault(User.IsInRole);
+    var primaryRoleDisplay = ApplicationRoles.GetDisplayName(primaryRole);
+
+    var firstName = User.FindFirstValue(ClaimTypes.GivenName) ?? "";
+    var lastName = User.FindFirstValue(ClaimTypes.Surname) ?? "";
+    var fullName = $"{firstName} {lastName}".Trim();
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        fullName = User.Identity?.Name ?? "";
+    }
+    var initials = string.Concat((firstName.Length > 0 ? firstName[0].ToString() : ""), (lastName.Length > 0 ? lastName[0].ToString() : "")).ToUpperInvariant();
+    if (string.IsNullOrEmpty(initials) && fullName.Length > 0)
+    {
+        initials = fullName[0].ToString().ToUpperInvariant();
+    }
+}
+
+<div class="app-sidebar-header">
+    <div class="app-sidebar-brand">
+        <span class="app-sidebar-logo-full">
+            <partial name="_Logo" view-data='@(new ViewDataDictionary(ViewData) { { "variant", "full" }, { "height", 30 }, { "href", isCustomer ? "/CustomerPortal/Dashboard" : "/" } })' />
+        </span>
+    </div>
+    <button type="button" class="app-sidebar-collapse-btn" id="appSidebarCollapseBtn" title="Collapse sidebar" aria-label="Toggle sidebar width">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+    </button>
+</div>
+
+@if (isAuthenticated)
+{
+    <div class="app-sidebar-profile">
+        <div class="app-sidebar-profile-avatar">@initials</div>
+        <div class="min-w-0 app-sidebar-profile-meta">
+            <div class="app-sidebar-profile-name text-truncate">@fullName</div>
+            <div class="app-sidebar-profile-role text-truncate">@primaryRoleDisplay</div>
+        </div>
+    </div>
+}
+
+<ul class="app-sidebar-nav">
+    @if (!isCustomer)
+    {
+        <li>
+            <a class="nav-link @ActiveClass("", "Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "home" } })' /></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+        </li>
+    }
+
+    @if (isCustomer)
+    {
+        <li class="app-sidebar-section">Customer Portal</li>
+        <li>
+            <a class="nav-link @ActiveClass("CustomerPortal", "Dashboard", "Index")" asp-area="CustomerPortal" asp-controller="Dashboard" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "dashboard" } })' /></span>
+                <span class="nav-label">My Dashboard</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("CustomerPortal", "Shop", "Index")" asp-area="CustomerPortal" asp-controller="Shop" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "pill" } })' /></span>
+                <span class="nav-label">Browse Products</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("CustomerPortal", "Shop", "Cart")" asp-area="CustomerPortal" asp-controller="Shop" asp-action="Cart">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "cart" } })' /></span>
+                <span class="nav-label">My Cart</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("CustomerPortal", "Shop", "Orders")" asp-area="CustomerPortal" asp-controller="Shop" asp-action="Orders">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "orders" } })' /></span>
+                <span class="nav-label">Purchase History</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("CustomerPortal", "Profile", "Index")" asp-area="CustomerPortal" asp-controller="Profile" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "user" } })' /></span>
+                <span class="nav-label">My Profile</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("CustomerPortal", "Recommendation", "History")" asp-area="CustomerPortal" asp-controller="Recommendation" asp-action="History">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "history" } })' /></span>
+                <span class="nav-label">AI Guidance History</span>
+            </a>
+        </li>
+    }
+    else if (isSuperAdmin)
+    {
+        <li class="app-sidebar-section">System Administration</li>
+        <li>
+            <a class="nav-link @ActiveClass("", "User", "Index")" asp-area="" asp-controller="User" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "users" } })' /></span>
+                <span class="nav-label">Users &amp; Roles</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "AuditLog", "Index")" asp-area="" asp-controller="AuditLog" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "audit" } })' /></span>
+                <span class="nav-label">System Activity Logs</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Notification", "Index")" asp-area="" asp-controller="Notification" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "bell" } })' /></span>
+                <span class="nav-label">System Settings &amp; Alerts</span>
+            </a>
+        </li>
+    }
+    else if (isOwner)
+    {
+        <li class="app-sidebar-section">Operations Management</li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Branch", "Index")" asp-area="" asp-controller="Branch" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "branch" } })' /></span>
+                <span class="nav-label">Manage Branches</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Analytics", "Index")" asp-area="" asp-controller="Analytics" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "analytics" } })' /></span>
+                <span class="nav-label">Monitor All Branches</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Report", "SalesSummary")" asp-area="" asp-controller="Report" asp-action="SalesSummary">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "report" } })' /></span>
+                <span class="nav-label">Business Reports</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Purchase", "Index")" asp-area="" asp-controller="Purchase" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "purchase" } })' /></span>
+                <span class="nav-label">Approve Stock Requests</span>
+            </a>
+        </li>
+    }
+    else if (isBranchManager)
+    {
+        <li class="app-sidebar-section">Branch Management</li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Analytics", "Index")" asp-area="" asp-controller="Analytics" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "analytics" } })' /></span>
+                <span class="nav-label">Monitor Branch</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Employee", "Index")" asp-area="" asp-controller="Employee" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "users" } })' /></span>
+                <span class="nav-label">Manage Employees</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Report", "SalesSummary")" asp-area="" asp-controller="Report" asp-action="SalesSummary">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "report" } })' /></span>
+                <span class="nav-label">Branch Reports</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Inventory", "Transfer")" asp-area="" asp-controller="Inventory" asp-action="Transfer">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "box" } })' /></span>
+                <span class="nav-label">Approve Stock Transfers</span>
+            </a>
+        </li>
+    }
+    else if (isInventoryOfficer)
+    {
+        var unreadCount = await NotificationServiceForBadge.GetUnreadCountAsync();
+        <li class="app-sidebar-section">Inventory Control</li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Inventory", "Index")" asp-area="" asp-controller="Inventory" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "box" } })' /></span>
+                <span class="nav-label">Product Inventory</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Inventory", "StockIn")" asp-area="" asp-controller="Inventory" asp-action="StockIn">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "purchase" } })' /></span>
+                <span class="nav-label">Stock-In / Stock-Out</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Report", "Expiration")" asp-area="" asp-controller="Report" asp-action="Expiration">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "calendar" } })' /></span>
+                <span class="nav-label">Expiration Dates</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Report", "LowStock")" asp-area="" asp-controller="Report" asp-action="LowStock">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "report" } })' /></span>
+                <span class="nav-label">Inventory Reports</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Notification", "Index")" asp-area="" asp-controller="Notification" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "bell" } })' /></span>
+                <span class="nav-label">Expiration Alerts</span>
+                @if (unreadCount > 0)
+                {
+                    <span class="badge nav-badge">@unreadCount</span>
+                }
+            </a>
+        </li>
+    }
+    else if (isPharmacist)
+    {
+        <li class="app-sidebar-section">Pharmacy Operations</li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Product", "Index")" asp-area="" asp-controller="Product" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "pill" } })' /></span>
+                <span class="nav-label">Medicine Records</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "CustomerOrder", "Index")" asp-area="" asp-controller="CustomerOrder" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "check-square" } })' /></span>
+                <span class="nav-label">Verify Prescriptions</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "POS", "Index")" asp-area="" asp-controller="POS" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "pos" } })' /></span>
+                <span class="nav-label">Dispense Medicines</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "Inventory", "Index")" asp-area="" asp-controller="Inventory" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "box" } })' /></span>
+                <span class="nav-label">Medicine Availability</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "RecommendationReview", "Index")" asp-area="" asp-controller="RecommendationReview" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "sparkles" } })' /></span>
+                <span class="nav-label">Clinical Reviews</span>
+            </a>
+        </li>
+    }
+    else if (isCashier)
+    {
+        <li class="app-sidebar-section">Point of Sale</li>
+        <li>
+            <a class="nav-link @ActiveClass("", "POS", "Index")" asp-area="" asp-controller="POS" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "pos" } })' /></span>
+                <span class="nav-label">Access POS</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "POS", "History")" asp-area="" asp-controller="POS" asp-action="History">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "history" } })' /></span>
+                <span class="nav-label">Transaction History</span>
+            </a>
+        </li>
+        <li>
+            <a class="nav-link @ActiveClass("", "CustomerOrder", "Index")" asp-area="" asp-controller="CustomerOrder" asp-action="Index">
+                <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "orders" } })' /></span>
+                <span class="nav-label">Customer Pre-Orders</span>
+            </a>
+        </li>
+    }
+</ul>
+
+<div class="app-sidebar-footer">
+    @if (isAuthenticated)
+    {
+        if (isCustomer)
+        {
+            <form asp-area="CustomerPortal" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="nav-link">
+                    <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "logout" } })' /></span>
+                    <span class="nav-label">Logout</span>
+                </button>
+            </form>
+        }
+        else
+        {
+            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                <button type="submit" class="nav-link">
+                    <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "logout" } })' /></span>
+                    <span class="nav-label">Logout</span>
+                </button>
+            </form>
+        }
+    }
+    else
+    {
+        <a class="nav-link" asp-area="CustomerPortal" asp-controller="Account" asp-action="Login">
+            <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "user" } })' /></span>
+            <span class="nav-label">Customer Login</span>
+        </a>
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">
+            <span class="nav-icon"><partial name="_NavIcon" view-data='@(new ViewDataDictionary(ViewData) { { "icon", "dashboard" } })' /></span>
+            <span class="nav-label">Staff Login</span>
+        </a>
+    }
+</div>
